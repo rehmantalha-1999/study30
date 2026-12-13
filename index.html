@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study30</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study30">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1c1b1f;--mut:#74727c;--line:#e6e2da;--acc:#ff6a2b;--acc2:#ee4060;--ok:#16a34a;--soft:#efece5}
+@media (prefers-color-scheme:dark){:root{--bg:#131316;--card:#1c1c21;--ink:#f3f2f5;--mut:#9d9ba6;--line:#2b2b32;--soft:#26262c;--ok:#22c55e}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;-webkit-user-select:none;cursor:default;-webkit-font-smoothing:antialiased}
+#app{min-height:100vh;display:flex;flex-direction:column;gap:14px;padding:20px 20px 16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.sel,textarea{-webkit-user-select:text;cursor:auto}
+.mut{color:var(--mut)} .sm{font-size:12.5px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px}
+.tab{flex:1;padding:7px 10px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut)}
+.tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tab[disabled]{cursor:default}
+.tab .ok{color:var(--ok)}
+.top{display:flex;align-items:center;gap:10px}
+.top .mut{flex:1;font-size:13px}
+.streak{font-weight:700;background:var(--soft);padding:3px 11px;border-radius:99px;font-size:14px}
+.bar{height:5px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:-6px}
+.bar i,.tbar i,.segs i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.meta{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:24px;line-height:1.2;margin:6px 0 12px;letter-spacing:-.01em}
+.intro{margin:0 0 12px}
+.resume,.note{background:rgba(255,106,43,.1);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+.resume{font-weight:600}
+.steps{margin:0 0 12px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 36px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;background:var(--soft);font-weight:700;font-size:13px;display:grid;place-items:center}
+.tips{margin:0 0 12px;background:var(--soft);border-radius:12px;padding:8px 12px;font-size:13.5px}
+.tips div{padding:3px 0}
+.copy{margin:0 0 12px}
+.check{background:rgba(22,163,74,.1);border-radius:12px;padding:10px 12px;font-size:14px}
+.check b{color:var(--ok)}
+.extra{margin-top:10px;font-size:13.5px;color:var(--mut)}
+.extra div{padding:2px 0}
+.extra .link{padding:0 2px;font-size:13.5px}
+.start{display:block;width:100%;padding:20px;border-radius:16px;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 24px rgba(238,64,96,.28);transition:transform .08s}
+.start:hover{transform:translateY(-1px)} .start:active{transform:scale(.99)}
+.start.green{background:var(--ok);box-shadow:0 8px 24px rgba(22,163,74,.25)}
+.start.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:17px;padding:16px}
+.hint{text-align:center;color:var(--mut);font-size:13px;margin-top:-6px}
+.spacer{flex:1}
+.ghost{background:var(--soft);border-radius:10px;padding:9px 14px;font-weight:600}
+.ghost.sm{padding:5px 10px;font-size:13px}
+.link{color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:6px;font-size:14px}
+.foot{display:flex;justify-content:center;gap:10px}
+.timer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px 16px;text-align:center}
+.clock{font-size:66px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.paused .clock{color:var(--mut)}
+.plabel{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;min-height:16px}
+.tbar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0 14px}
+.tbar i,.segs i{width:0}
+.segs{display:flex;gap:4px;margin:8px 0 6px}
+.segs span{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}
+.tsub{font-size:13px;color:var(--mut);margin:0 0 12px;font-variant-numeric:tabular-nums}
+.tsub button{color:var(--acc);font-weight:700;font-size:13px;padding:0 0 0 2px}
+.row{display:flex;gap:10px} .row>*{flex:1}
+.okbtn{background:var(--ok);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700}
+.pulse{animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}50%{box-shadow:0 0 0 9px rgba(22,163,74,0)}}
+.tip{background:rgba(22,163,74,.12);color:var(--ok);font-weight:600;border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
+.tip.warn{background:rgba(255,106,43,.12);color:var(--acc)}
+.welcome{background:rgba(22,163,74,.1);border-radius:12px;padding:10px 12px;font-size:14px}
+.links{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.lk{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600;font-size:14px}
+.lk:hover{background:var(--soft)}
+.lk.on{border-color:var(--acc);background:rgba(255,106,43,.08)}
+.lkhint{margin-top:6px}
+.nolink{margin-top:12px;font-size:14px;color:var(--mut)}
+.notes label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px;font:15px/1.5 -apple-system,sans-serif;background:var(--card);color:var(--ink);outline:none}
+textarea:focus{border-color:var(--acc)}
+.recall{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px}
+.rq{font-weight:600;margin-bottom:8px}
+.ra{background:var(--card);border-radius:10px;padding:10px}
+.center{text-align:center;padding:26px 6px 0}
+.center h1{margin-top:12px}
+.big{font-size:76px;line-height:1}
+.streakbig{font-size:20px;font-weight:800;margin:4px 0 10px}
+.pace{margin-top:10px}
+.ov{position:fixed;inset:0;background:var(--bg);padding:0 16px 30px;overflow-y:auto;z-index:5}
+.ovtop{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:1}
+.ovtop b{font-size:17px}
+details{border-bottom:1px solid var(--line)}
+summary{padding:9px 2px;font-weight:600;font-size:14px;cursor:pointer}
+.ph{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:18px 0 4px}
+.lrow{display:flex;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:8px;font-size:13.5px}
+.lrow:hover:not([disabled]){background:var(--soft)}
+.lrow.cur{background:rgba(255,106,43,.13);font-weight:600}
+.lrow.done{color:var(--mut)}
+.lrow[disabled]{cursor:default}
+.ck{width:16px;flex:none;color:var(--ok);font-weight:700}
+input{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px -apple-system,sans-serif;background:var(--card);color:var(--ink);outline:none;-webkit-user-select:text;margin:4px 0 8px}
+input:focus{border-color:var(--acc)}
+.sync ol{padding-left:20px;margin:8px 0 14px} .sync li{margin-bottom:12px}
+.sync .card{margin:10px 0}
+.phone #app{min-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+.phone .ovtop{padding-top:calc(14px + env(safe-area-inset-top))}
+.phone textarea,.phone input{font-size:16px}
+.phone .start:hover{transform:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="phone.js"></script>
+<script src="plan.js"></script>
+<script>
+'use strict';
+// Two tracks, each with its own lessons, progress, streak and notes file: ai (the AI plan) and de (German).
+const PLANS = window.PLANS, TRACKS = Object.keys(PLANS), MIN = 60000;
+// On the Mac this talks to the Study30 helper (server.py), which saves files and arranges the Brave windows.
+// On the iPhone, phone.js stands in for the helper (window.PHONE_IO): it saves on the phone and syncs via GitHub.
+// keepalive requests are capped at 64 KB, so a large state is sent without it.
+const PHONE = !!window.PHONE_IO;
+const IO = window.PHONE_IO || {
+  post: (path, body, keepalive) => fetch(path, {method: 'POST', body, keepalive: !!keepalive && body.length < 60000}).catch(() => {}),
+  cmd: o => fetch('/api/cmd', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(o)})
+    .then(r => r.json()).catch(() => ({})),
+  load: () => Promise.all([fetch('/api/state').then(r => r.text()), fetch('/api/env').then(r => r.json())]),
+  refresh: () => fetch('/api/state').then(r => r.text()).catch(() => null),   // the helper brings in iPhone progress first
+};
+const post = IO.post, cmd = IO.cmd;
+const channel = new BroadcastChannel('study30');           // the video player page talks back on this
+channel.onmessage = e => { if (e.data && e.data.type === 'video') onVideo(e.data); };
+const pauseVideo = () => channel.postMessage({type: 'pause'});
+const quit = () => PHONE ? (landing(), render()) : cmd({cmd: 'quit'});
+const $ = id => document.getElementById(id);
+
+// ---------- state ----------
+// S is everything that's saved: {v: 2, track, tracks: {ai: {...}, de: {...}}}.
+// T is the open track's part of it; PL, L and TOTAL are that track's plan, lessons and lesson count.
+let S, T, PL, L, TOTAL;
+let ENV = {logPaths: {ai: '~/Desktop/My stuff/ai-engineering-year/LEARNING_LOG.md', de: '~/Desktop/My stuff/study plan/german/LOG.md'}};
+let screen = 'today', browserOpen = false, browserScrolled = false, lastResult = 'done';
+let showAns = false, videoEnded = false, fired = false, copied = false, notice = '';
+let openKeys = [], activeKey = null, lastVideo = {};
+let tickTimer = null, lastSave = 0, noteTimer = null, copyTimer = null, dayKey = '';
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const shifted = () => new Date(Date.now() - 4 * 3600e3);   // the day rolls over at 4am
+const today = () => ymd(shifted());
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+function hms(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+const fmt = ms => hms(Math.ceil(Math.max(0, ms) / 1000));
+const num = n => n.toLocaleString('en-US');
+const cur = () => L[T.pos];
+const doneCount = () => Object.keys(T.done).length;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const anyRun = () => TRACKS.some(id => S.tracks[id].run);
+const ended = id => !PLANS[id].lessons[S.tracks[id].pos];
+const isSetup = x => !!x && !x.w;      // German Day 0: setup, not a study day (no streak, doesn't use up the day)
+const doneToday = id => !!S.tracks[id].days[today()];
+const otherDue = () => TRACKS.find(id => id !== S.track && !ended(id) && !doneToday(id));
+
+function useTrack(id) { S.track = id; T = S.tracks[id]; PL = PLANS[id]; L = PL.lessons; TOTAL = L.length; }
+// A track's `updated` is when its progress last really changed: syncing with the iPhone keeps the newer side.
+const sigOf = t => JSON.stringify([t.pos, t.done, t.days, t.resume, t.bm]);
+let sigs = {};
+function save() {
+  for (const id of TRACKS) {
+    const t = S.tracks[id], g = sigOf(t);
+    t.end = ended(id);                    // the helper skips finished tracks in the morning
+    if (sigs[id] !== undefined && sigs[id] !== g) t.updated = Date.now();
+    sigs[id] = g;
+  }
+  post('/api/state', JSON.stringify(S), true);
+}
+
+const freshTrack = () => ({pos: 0, done: {}, days: {}, resume: {}, notes: {}, bm: {}, run: null, updated: 0});
+function migrate(saved) {
+  let s = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  if (s.v !== 2) {                       // version 1 had a single track: the AI plan
+    const ai = {};
+    for (const k of ['pos', 'done', 'days', 'resume', 'notes', 'run']) if (s[k] != null) ai[k] = s[k];
+    s = {v: 2, track: 'ai', tracks: {ai}};
+  }
+  if (!s.tracks || typeof s.tracks !== 'object') s.tracks = {};
+  for (const id of TRACKS) {
+    const t = Object.assign(freshTrack(), s.tracks[id] || {});
+    for (const k of ['done', 'days', 'resume', 'notes', 'bm']) if (!t[k] || typeof t[k] !== 'object') t[k] = {};
+    if (!t.run || typeof t.run !== 'object') t.run = null;
+    t.pos = Math.max(0, Math.min(t.pos | 0, PLANS[id].lessons.length));
+    s.tracks[id] = t;
+  }
+  if (!PLANS[s.track]) s.track = TRACKS[0];
+  return s;
+}
+const runElapsed = r => r.elapsed + (r.since ? Date.now() - r.since : 0);
+// A session left open on an earlier day still counts for that day. Only one session runs at a time.
+function settleRuns() {
+  let kept = false;
+  for (const id of TRACKS) {
+    const t = S.tracks[id], r = t.run, x = PLANS[id].lessons[t.pos];
+    if (!r) continue;
+    if (!kept && r.date === today() && x && x.id === r.id) { kept = true; continue; }
+    const m = Math.round(Math.min(runElapsed(r), r.target || 30 * MIN) / MIN);
+    if (m >= 5 && !isSetup(PLANS[id].lessons.find(l => l.id === r.id))) addDayTo(t, r.date, m, null);
+    t.run = null;
+  }
+}
+// Which track opens: the running session, else the first unfinished track not done today, else the last one used.
+const pickTrack = () => TRACKS.find(id => S.tracks[id].run) || TRACKS.find(id => !ended(id) && !doneToday(id)) || S.track;
+const landing = () => { screen = T.run ? 'running' : T.days[today()] ? 'rested' : 'today'; };
+
+function boot(raw, env) {
+  Object.assign(ENV, env || {});
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) {}
+  S = migrate(saved); sigs = {};
+  settleRuns();
+  useTrack(pickTrack());
+  if (T.run) T.run.since = null;         // a reloaded session waits for you to press Resume
+  landing(); dayKey = today();
+  dock();
+  save(); render();
+  clearInterval(tickTimer); tickTimer = setInterval(tick, 250);
+}
+function switchTrack(id) {
+  if (anyRun() || !PLANS[id] || id === S.track) return;
+  useTrack(id); browserOpen = false; notice = ''; landing(); save(); render();
+}
+function startTrack(id) {
+  if (anyRun() || !PLANS[id] || ended(id)) return;
+  useTrack(id); browserOpen = false; screen = 'today'; start();
+}
+
+// Snap this window to the left edge of the screen; lesson pages go to the right of it.
+const dock = () => cmd({cmd: 'layout'});
+
+function addDayTo(t, date, mins, id) {
+  const d = t.days[date] || (t.days[date] = {m: 0, ids: []});
+  d.m += mins;
+  if (id && d.ids.indexOf(id) < 0) d.ids.push(id);
+}
+const addDay = (date, mins, id) => addDayTo(T, date, mins, id);
+function streak() {
+  const d = shifted(); let n = 0;
+  if (!T.days[ymd(d)]) d.setDate(d.getDate() - 1);
+  while (T.days[ymd(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function nextUndone(i) {
+  while (i < TOTAL && T.done[L[i].id]) i++;
+  if (i >= TOTAL) { i = 0; while (i < TOTAL && T.done[L[i].id]) i++; }
+  return i;
+}
+function hours() {
+  const m = Object.values(T.days).reduce((a, d) => a + (d.m || 0), 0);
+  return m >= 60 ? `${num(Math.round(m / 60))} h` : m ? `${m} min` : '';
+}
+
+// ---------- links + panes ----------
+// A link is [label, url], [label, url, bookmark] or [label, "app:Name", "", fallback url].
+function linkObj(l, key) {
+  const app = /^app:/.test(l[1]) ? l[1].slice(4) : null;
+  return {key, label: l[0], url: app ? (l[3] || '') : l[1], app, bm: l[2] || null};
+}
+function linksFor(x) {
+  const ls = x.l.map((l, i) => linkObj(l, String(i)));
+  if (x.code && !ls.some(l => l.url.indexOf('colab.research.google.com') >= 0))
+    ls.push({key: 'colab', label: 'Your Colab notebook', url: 'https://colab.research.google.com/'});
+  return ls;
+}
+const lightLink = () => linkObj(PL.light.link, 'light');
+const linkByKey = (x, k) => k === 'light' && PL.light ? lightLink() : linksFor(x).find(l => l.key === k);
+const isVideo = (x, key) => x.v && String(x.v.i) === key;
+const resumeOf = (x, key) => (T.resume[x.id] || {})[key];
+const isColab = lk => lk.url.indexOf('colab.research.google.com') >= 0;
+function urlFor(x, lk) {
+  const r = resumeOf(x, lk.key);
+  if (isVideo(x, lk.key)) {   // our own player page: starts at the right second, pauses at the end
+    const t = r && r.t ? Math.max(0, Math.floor(r.t) - 5) : x.v.s;
+    return `${new URL('player.html', location.href).href}?v=${x.v.id}&s=${t}&e=${x.v.e || 0}&k=${lk.key}` + (ENV.debug ? '&m=1' : '');
+  }
+  return (r && r.url) || (lk.bm && T.bm[lk.bm]) || lk.url;
+}
+// Code-along days: video docked top-right, Colab bottom-right. Everything else: the whole right side.
+function slotFor(x, lk) {
+  if (!x.code || !x.v) return 'full';
+  return isVideo(x, lk.key) ? 'top' : isColab(lk) ? 'bottom' : 'full';
+}
+async function openLink(lk) {
+  const x = cur();
+  activeKey = lk.key;
+  if (lk.app) {                          // a Mac app (Anki, Voice Memos); if it isn't installed, its web version
+    const res = await cmd({cmd: 'app', name: lk.app});
+    if (res.ok) return;
+    if (!lk.url) { notice = PHONE ? `Open the ${lk.app} app.` : `Couldn't open ${lk.app}. Open it from Spotlight.`; render(); return; }
+  }
+  if (!PHONE && openKeys.indexOf(lk.key) >= 0) return cmd({cmd: 'show', keys: [lk.key]});
+  if (openKeys.indexOf(lk.key) < 0) openKeys.push(lk.key);
+  const url = urlFor(x, lk), res = await cmd({cmd: 'open', key: lk.key, url, slot: slotFor(x, lk)});
+  if (!res.ok) window.open(url, '_blank');   // helper couldn't control Brave: fall back to a normal tab
+}
+function openKey(k) { const lk = linkByKey(cur(), k); if (lk) { if (PHONE) notice = ''; openLink(lk); render(); } }
+function openBonus() { const x = cur(); if (x && x.bonus) { openLink({key: 'bonus', label: 'Bonus', url: x.bonus[1]}); render(); } }
+async function openAll(x) {
+  openKeys = []; activeKey = null; lastVideo = {};
+  await cmd({cmd: 'reset'});
+  const ls = linksFor(x);
+  if (!ls.length) return;
+  if (blocksOf(x)) { const lk = blockLink(x, 0); if (lk) await openLink(lk); render(); return; }
+  const vid = x.v ? ls.find(l => isVideo(x, l.key)) : null, colab = ls.find(isColab);
+  if (x.code && vid && colab) { await openLink(colab); await openLink(vid); }
+  else await openLink(vid || ls[0]);
+  render();
+}
+// After a reload: reopen what the current part of the session needs.
+function reopen() {
+  const x = cur(), r = T.run;
+  if (r.light) return openLink(lightLink());
+  if (inBlocks()) { const lk = blockLink(x, r.blk); if (lk) openLink(lk).then(render); return; }
+  openAll(x);
+}
+function onVideo(o) {
+  if (!o) return;
+  if (typeof o.t === 'number') lastVideo[o.key] = o.t;
+  if (o.ended && !videoEnded) { videoEnded = true; if (screen === 'running') render(); }
+}
+// Progress from the other device (iPhone or Mac): adopt it, unless a session is running here.
+const syncedSig = s => JSON.stringify(TRACKS.map(id => sigOf(s.tracks[id])));
+function refresh(raw) {
+  if (!raw || !S || anyRun() || finishing || screen === 'running' || screen === 'timeup') return;
+  let s; try { s = migrate(JSON.parse(raw)); } catch (e) { return; }
+  if (syncedSig(s) === syncedSig(S)) return;
+  const keep = S.track; S = s; useTrack(PLANS[keep] ? keep : S.track);
+  sigs = {}; for (const id of TRACKS) sigs[id] = sigOf(S.tracks[id]);
+  if (screen !== 'finished') landing();
+  render();
+}
+const pull = () => { if (IO.refresh && S && !anyRun()) IO.refresh().then(refresh); };
+function onFocus() {
+  if (anyRun()) return;
+  pull();
+  if (ENV.waitingNotes) checkNotes();
+  if (dayKey !== today()) {              // a new day: open the track that's due
+    dayKey = today(); useTrack(pickTrack()); browserOpen = false; landing(); render(); return;
+  }
+  if ((screen === 'rested' || (screen === 'finished' && lastResult !== 'setup')) && !T.days[today()]) { screen = 'today'; render(); }
+}
+
+// ---------- blocks (German days: e.g. Anki 7 → Nicos Weg 18 → Speak 5) ----------
+const blocksOf = x => x && x.b && x.b.length ? x.b : null;
+const minutesOf = x => blocksOf(x) ? x.b.reduce((a, b) => a + b[1], 0) : 30;
+const inBlocks = () => !!(T.run && !T.run.light && blocksOf(cur()) && typeof T.run.blk === 'number');
+function blockEnd(x, i) {               // the elapsed time at which block i ends; the last one ends with the session
+  if (i >= x.b.length - 1) return T.run.target;
+  let m = 0;
+  for (let j = 0; j <= i; j++) m += x.b[j][1];
+  return m * MIN;
+}
+function blockLink(x, i) { const j = x.b[i][2]; return j >= 0 ? linksFor(x)[j] : null; }
+// Finishing a block early with "Next" gives its spare minutes to the next block.
+function enterBlock(i, auto) {
+  const r = T.run, x = cur();
+  r.blk = i; r.bs = auto ? blockEnd(x, i - 1) : elapsed();
+  save(); render();
+  const lk = blockLink(x, i), go = () => lk ? openLink(lk).then(render) : null;
+  if (auto && PHONE) {                   // a page can't open by itself on the iPhone: chime and point at the link
+    cmd({cmd: 'attention'}); activeKey = lk ? lk.key : null;
+    notice = `⏰ ${x.b[i][0]} now` + (lk ? `: tap “${lk.label}” below.` : '.'); render(); return;
+  }
+  if (auto) cmd({cmd: 'attention', sound: 'Tink'}).then(go);   // soft chime + this window to the front
+  else go();
+}
+function nextBlock() { const r = T.run, x = cur(); if (inBlocks() && r.blk < x.b.length - 1) enterBlock(r.blk + 1, false); }
+
+// ---------- timer ----------
+function elapsed() { return T.run ? runElapsed(T.run) : 0; }
+function remaining() { return T.run ? T.run.target - elapsed() : minutesOf(cur()) * MIN; }
+function pauseRun() { const r = T.run; if (r && r.since) { r.elapsed += Date.now() - r.since; r.since = null; } }
+
+function start() {
+  const x = cur(); if (!x || anyRun()) return;
+  T.run = {id: x.id, date: today(), elapsed: 0, since: Date.now(), target: minutesOf(x) * MIN};
+  if (blocksOf(x)) { T.run.blk = 0; T.run.bs = 0; }
+  fired = false; videoEnded = false; showAns = false; notice = ''; screen = 'running';
+  save(); openAll(x); render();
+}
+// The 5-minute version: counts for the streak, doesn't move you forward.
+function startLight() {
+  const x = cur(); if (!x || !PL.light || anyRun()) return;
+  T.run = {id: x.id, date: today(), elapsed: 0, since: Date.now(), target: 5 * MIN, light: true};
+  fired = false; notice = ''; screen = 'running';
+  openKeys = []; activeKey = null;
+  save(); render();
+  cmd({cmd: 'reset'}).then(() => openLink(lightLink())).then(render);
+}
+function togglePause() {
+  const r = T.run; if (!r) return;
+  if (r.since) { pauseRun(); pauseVideo(); }
+  else { r.since = Date.now(); if (!openKeys.length) reopen(); }
+  save(); render();
+}
+function tick() {
+  if (screen !== 'running' || !T.run) return;
+  const r = T.run, x = cur(), rem = remaining();
+  if (rem <= 0 && !fired) { fired = true; timeUp(); return; }
+  if (inBlocks()) {
+    let i = r.blk;
+    while (i < x.b.length - 1 && elapsed() >= blockEnd(x, i)) i++;
+    if (i !== r.blk) { enterBlock(i, true); return; }
+    const c = $('clock'), tl = $('total');
+    if (c) c.textContent = fmt(blockEnd(x, r.blk) - elapsed());
+    if (tl) tl.textContent = fmt(rem);
+    x.b.forEach((b, j) => {
+      const s = $('seg' + j); if (!s) return;
+      const f = j < r.blk ? 1 : j > r.blk ? 0 : (elapsed() - r.bs) / Math.max(1, blockEnd(x, j) - r.bs);
+      s.style.width = Math.min(100, Math.max(0, f * 100)) + '%';
+    });
+  } else {
+    const c = $('clock'), b = $('tbar');
+    if (c) c.textContent = fmt(rem);
+    if (b) b.style.width = Math.min(100, elapsed() / r.target * 100) + '%';
+  }
+  if (r.since && Date.now() - lastSave > 5000) { lastSave = Date.now(); save(); }
+}
+function timeUp() {
+  pauseRun();
+  if (inBlocks()) T.run.blk = cur().b.length - 1;
+  pauseVideo(); cmd({cmd: 'attention'});   // chime + bring this window to the front
+  screen = 'timeup'; save(); render();
+}
+function more() {
+  const r = T.run; r.target = elapsed() + 10 * MIN; r.since = Date.now();
+  fired = false; screen = 'running'; save(); render();
+}
+
+const BAD_RESUME = /accounts\.google|\/login|signin|sign_in|oauth|\/auth\b/i;
+const host = u => { try { return new URL(u).hostname; } catch (e) { return ''; } };
+const goodPage = u => !!u && u.startsWith('http') && !BAD_RESUME.test(u);
+let finishing = false;
+async function finish(completed) {
+  const x = cur(), r = T.run; if (!x || !r || finishing) return;
+  finishing = true;
+  pauseRun(); pauseVideo();
+  const mins = Math.max(1, Math.round(elapsed() / MIN)), notes = (T.notes[x.id] || '').trim();
+  if (r.light) {
+    addDay(today(), mins, null);
+    post(logUrl(), `\n## ${today()} · 5-minute version (${PL.light.label})\n\n${bullets(notes, '- Done.')}\n`);
+    lastResult = 'light';
+  } else {
+    const bmOpen = openKeys.some(k => (linkByKey(x, k) || {}).bm);
+    const urls = !completed || bmOpen ? await cmd({cmd: 'urls'}) : {};   // where each page was, to reopen it later
+    if (!isSetup(x)) addDay(today(), mins, x.id);
+    writeLog(x, notes, completed);
+    for (const k of openKeys) {          // course pages (Nicos Weg, Fit für den Job) reopen where you stopped, any day
+      const lk = linkByKey(x, k), u = urls[k];
+      if (lk && lk.bm && goodPage(u) && host(u) === host(lk.url)) T.bm[lk.bm] = u;
+    }
+    if (completed) {
+      T.done[x.id] = today(); delete T.resume[x.id];
+      T.pos = nextUndone(T.pos + 1);
+    } else {
+      const res = T.resume[x.id] || {};
+      for (const k of openKeys) {
+        if (!linkByKey(x, k)) continue;
+        if (isVideo(x, k)) { if (lastVideo[k]) res[k] = {t: lastVideo[k]}; }
+        else if (goodPage(urls[k])) res[k] = {url: urls[k]};
+      }
+      T.resume[x.id] = res;
+    }
+    lastResult = completed ? (isSetup(x) ? 'setup' : 'done') : 'partial';
+  }
+  delete T.notes[x.id];
+  T.run = null;
+  save();
+  cmd({cmd: 'reset'});
+  openKeys = []; activeKey = null; finishing = false; notice = '';
+  screen = 'finished'; render();
+  setTimeout(checkNotes, 1500);          // did the notes reach the notes file?
+}
+const logUrl = () => '/api/log?track=' + encodeURIComponent(S.track);
+const bullets = (notes, empty) => notes
+  ? notes.split('\n').filter(l => l.trim()).map(l => /^\s*([-*]|\d+\.)\s/.test(l) ? l : '- ' + l.trim()).join('\n')
+  : empty;
+function writeLog(x, notes, completed) {
+  const where = x.w ? `Week ${x.w} Day ${x.d}` : 'Day 0';
+  const head = `\n## ${today()} · ${where} · ${x.t}${completed ? '' : ' (to be continued)'}\n\n`;
+  post(logUrl(), head + bullets(notes, completed ? '- Done.' : '- Worked on it.') + '\n');
+}
+function noteInput(v) {
+  T.notes[cur().id] = v;
+  clearTimeout(noteTimer); noteTimer = setTimeout(save, 800);
+}
+async function copyText(text) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  if (!ok) {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+  }
+  return ok;
+}
+async function copyPrompt() {
+  const x = cur(); if (!x || !x.p) return;
+  copied = await copyText(x.p); render();
+  clearTimeout(copyTimer); copyTimer = setTimeout(() => { copied = false; render(); }, 2500);
+}
+
+// ---------- lesson text ----------
+function steps(x) {
+  if (x.v && /^Watch from/.test(x.x)) {
+    const r = resumeOf(x, String(x.v.i)), from = r && r.t ? Math.max(0, r.t - 5) : x.v.s;
+    const list = [
+      x.v.e ? `Watch <b>${hms(from)} → ${hms(x.v.e)}</b>. The video opens at the right spot and pauses by itself at the end.`
+            : `Watch from <b>${hms(from)}</b> to the end of the video.`,
+      x.code ? 'Type every line yourself in the Colab notebook under the video. No copy-paste. Pause and rewind as much as you like.'
+             : 'Pause whenever something is new.',
+      'Write 2–3 notes in the box below.'
+    ];
+    return {resume: r && r.t ? `↪ Picking up where you stopped: ${hms(from)}` : '', intro: '', list};
+  }
+  const r = T.resume[x.id], resume = r && Object.keys(r).length ? '↪ Your pages reopen where you left them.' : '';
+  const parts = x.x.split(/(?:^|\s+)\d\)\s+/);
+  if (parts.length > 2) return {resume, intro: esc(parts[0]), list: parts.slice(1).map(esc)};
+  return {resume, intro: esc(x.x), list: []};
+}
+function lessonCard(x) {
+  const st = steps(x);
+  const meta = x.w ? `Week ${x.w} · Day ${x.d} · ${esc(PL.phases[x.ph - 1])}` : `Day 0 · ${esc(x.wt)}`;
+  let h = `<div class="meta">${meta}</div><h1 class="sel">${esc(x.t)}</h1>`;
+  if (st.resume) h += `<div class="resume">${st.resume}</div>`;
+  if (x.n) h += `<div class="note sel">${esc(x.n)}</div>`;
+  if (st.intro) h += `<p class="intro sel">${st.intro}</p>`;
+  if (st.list.length) h += `<ol class="steps sel">${st.list.map(s => `<li>${s}</li>`).join('')}</ol>`;
+  if (x.k) h += `<div class="tips sel">${x.k.map(k => `<div><b>${esc(k[0])}${/[?:]$/.test(k[0]) ? '' : ':'}</b> ${esc(k[1])}</div>`).join('')}</div>`;
+  if (x.p) h += `<button class="ghost sm copy" onclick="copyPrompt()">${copied ? '✓ Copied. Paste it into the chat' : '📋 Copy AI prompt'}</button>`;
+  if (x.c) h += `<div class="check sel"><b>Done when:</b> ${esc(x.c)}</div>`;
+  if (x.goal || x.bonus) {
+    h += `<div class="extra sel">${x.goal ? `<div>🎯 ${esc(x.goal)}</div>` : ''}` +
+      (x.bonus ? `<div>🎧 Bonus this week, any time: ${esc(x.bonus[0])} <button class="link" onclick="openBonus()">Open</button></div>` : '') + `</div>`;
+  }
+  return h;
+}
+function recall(x) {
+  if (!x.rev || !x.q) return '';
+  return `<div class="recall"><div class="rq sel">🧠 ${esc(x.q)}</div>` +
+    (showAns ? `<div class="ra sel">${esc(x.a)}</div>` : `<button class="ghost sm" onclick="showAns=true;render()">Say it out loud first, then show the answer</button>`) + `</div>`;
+}
+function linkIcon(l) {
+  if (l.app) return l.app === 'Anki' ? '🃏' : '🎙️';
+  return /ankiweb\.net/.test(l.url) ? '🃏' : /youtube\.com/.test(l.url) ? '▶️' : /colab\.research/.test(l.url) ? '📓'
+    : /github\.com/.test(l.url) ? '💻' : /chatgpt\.com/.test(l.url) ? '💬' : '📄';
+}
+function linksBlock(x) {
+  const ls = linksFor(x);
+  if (!ls.length) return `<div class="nolink">🛠️ No link today: this one happens in your editor or terminal.</div>`;
+  return `<div class="links">` + ls.map(l =>
+    `<button class="lk ${activeKey === l.key ? 'on' : ''}" onclick="openKey('${l.key}')">${linkIcon(l)} ${esc(l.label)}</button>`).join('') +
+    `</div><div class="mut sm lkhint">${PHONE ? 'Tap to open. Come back here when that part is done.' : 'Pages open in the Brave window on the right, apps on their own. Click again to bring one back.'}</div>`;
+}
+function notesBlock(x) {
+  const sunday = S.track === 'de' && x.d === 7;
+  const ph = sunday ? 'Your Sunday log line: 7/7 days · core 3.5 h · NW A1 L14 · win: … · problem: …'
+                    : 'What did you learn? One thing per line.';
+  return `<div class="notes"><label for="notes">📝 Your notes</label>
+    <textarea id="notes" placeholder="${esc(ph)}" oninput="noteInput(this.value)">${esc(T.notes[x.id] || '')}</textarea>
+    <div class="mut sm">${PHONE ? 'Saved to your notes file on the Mac at its next sync.' : `Saved to ${esc((ENV.logPaths || {})[S.track] || '')} when you finish.`}</div></div>`;
+}
+function tabs() {
+  if (TRACKS.length < 2) return '';
+  const lock = anyRun();
+  return `<div class="tabs">` + TRACKS.map(id => {
+    const p = PLANS[id];
+    return `<button class="tab ${id === S.track ? 'on' : ''}" ${lock ? 'disabled title="Finish this session first"' : ''} onclick="switchTrack('${id}')">${p.icon} ${esc(p.name)}${doneToday(id) ? ' <span class="ok">✓</span>' : ''}</button>`;
+  }).join('') + `</div>`;
+}
+function header() {
+  const pct = doneCount() / TOTAL * 100, h = hours();
+  return tabs() + `<div class="top"><span class="streak" title="Days in a row">🔥 ${streak()}</span>
+    <span class="mut">${num(doneCount())} of ${num(TOTAL)} ${PL.noun}s done${h ? ' · ' + h : ''}</span>
+    <button class="ghost sm" title="All ${PL.noun}s" onclick="openBrowser()">☰</button></div>
+    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+}
+// The notes files are on the Desktop; until macOS lets Study30 in there, the helper keeps notes waiting (none lost).
+const notesWaiting = () => !PHONE && ENV.waitingNotes > 0 ? `<div class="tip warn">⚠️ ${plural(ENV.waitingNotes, 'note')} waiting.
+  macOS hasn't let Study30 into your Desktop folder, where your notes files are. Nothing is lost.
+  <button class="link" onclick="cmd({cmd:'privacy'})">Open Settings</button> → Study30 → turn on Desktop Folder.</div>` : '';
+const checkNotes = () => PHONE ? null : fetch('/api/env').then(r => r.json())
+  .then(e => { if (e.waitingNotes !== ENV.waitingNotes) { ENV.waitingNotes = e.waitingNotes; render(); } }).catch(() => {});
+const footer = () => notesWaiting() + `<div class="foot"><button class="link sm" onclick="openBrowser()">☰ All ${PL.noun}s</button>` + (PHONE
+  ? `<button class="link sm" onclick="IO.syncNow()">${esc(IO.syncLabel())}</button>${/^⚠️/.test(IO.syncLabel()) ? `<button class="link sm" onclick="IO.reconnect()">Connect again</button>` : ''}`
+  : `<button class="link sm" onclick="cmd({cmd:'openLog',track:S.track})">📝 Open my notes file</button><button class="link sm" onclick="openSync()">📱 iPhone</button>`) + `</div>`;
+function welcomeBack() {
+  const ds = Object.keys(T.days).sort();
+  if (!ds.length || T.days[today()]) return '';
+  const gap = daysBetween(ds[ds.length - 1], today());
+  if (gap < 3) return '';
+  return `<div class="welcome">👋 <b>Welcome back.</b> No catching up: just today's session.` +
+    (PL.light && gap >= 7 ? ' Away a week or more? Start with three 5-minute days (link below).' : '') + `</div>`;
+}
+// "At your pace": your real pace once there are two weeks of history, otherwise one day a day.
+function paceLine() {
+  const ms = PL.milestones; if (!ms) return '';
+  const ahead = ms.filter(m => m[0] >= T.pos);
+  if (!ahead.length) return '';
+  const first = Object.keys(T.days).sort()[0], done = doneCount();
+  let rate = 1;
+  if (first) {
+    const span = daysBetween(first, today()) + 1;
+    if (span >= 14 && done) rate = Math.min(1.5, Math.max(0.05, done / span));
+  }
+  const when = i => {
+    const d = shifted(); d.setDate(d.getDate() + Math.ceil((i - T.pos + 1) / rate));
+    return d.toLocaleDateString('en-GB', {month: 'short', year: 'numeric'});
+  };
+  const show = [ahead[0]], exam = ahead.find(m => /exam/.test(m[1]));
+  if (exam && exam !== ahead[0]) show.push(exam);
+  return `<p class="mut sm pace">📅 At your pace: ${show.map(m => `${esc(m[1])} ≈ <b>${when(m[0])}</b>`).join(' · ')}</p>`;
+}
+function otherButton() {
+  const id = otherDue(); if (!id) return '';
+  const p = PLANS[id], x = p.lessons[S.tracks[id].pos];
+  return `<button class="start" onclick="startTrack('${id}')">${p.icon}&nbsp; Start ${esc(p.short)} · ${minutesOf(x)}:00</button>`;
+}
+
+// ---------- screens ----------
+const VIEWS = {
+  today() {
+    const x = cur();
+    if (!x) return header() + `<div class="center"><div class="big">🎓</div><h1>${esc(PL.end[0])}</h1><p class="mut">${esc(PL.end[1])}</p></div>
+      <div class="spacer"></div>` + otherButton() + footer();
+    const b = blocksOf(x);
+    return header() + welcomeBack() + `<div class="card">${lessonCard(x)}</div><div class="spacer"></div>
+      <button class="start" onclick="start()">▶&nbsp; Start · ${minutesOf(x)}:00</button>
+      <div class="hint">${b ? esc(b.map(k => `${k[0]} ${k[1]}`).join(' → ')) + (PHONE ? '. The timer keeps time while you are in other apps.' : '. The timer switches for you.')
+                            : PHONE ? 'Your lesson opens in Safari. The timer keeps time while you are there.'
+                            : 'One click. Your lesson opens in Brave on the right, the timer does the rest.'}</div>` +
+      (PL.light && !isSetup(x) ? `<button class="link sm" onclick="startLight()">Bad day? Do the 5-minute version (${esc(PL.light.label.toLowerCase())})</button>` : '') + footer();
+  },
+  running() {
+    const x = cur(), r = T.run, paused = !r.since;
+    const buttons = `<div class="row"><button class="ghost" onclick="togglePause()">${paused ? '▶ Resume' : '⏸ Pause'}</button>
+        <button class="okbtn ${videoEnded ? 'pulse' : ''}" onclick="finish(true)">✓ I'm done</button></div>`;
+    const warn = notice ? `<div class="tip warn">${esc(notice)}</div>` : '';
+    if (r.light) {
+      const lk = lightLink();
+      return `<div class="timer ${paused ? 'paused' : ''}"><div class="plabel">${paused ? 'Paused · ' : ''}5-minute version</div>
+          <div id="clock" class="clock">${fmt(remaining())}</div><div class="tbar"><i id="tbar"></i></div>${buttons}</div>${warn}
+        <div class="card"><div class="meta">5-minute version</div><h1>${esc(PL.light.label)}</h1>
+          <p class="intro">Out loud, as always. It counts for your streak, and tomorrow you continue with <b>${esc(x.t)}</b>.</p>
+          <div class="links"><button class="lk ${activeKey === 'light' ? 'on' : ''}" onclick="openKey('light')">${linkIcon(lk)} ${esc(lk.label)}</button></div></div>
+        ${notesBlock(x)}` + footer();
+    }
+    let timer;
+    if (inBlocks()) {
+      const b = x.b, nxt = r.blk < b.length - 1 ? b[r.blk + 1][0] : '';
+      timer = `<div class="plabel">${paused ? 'Paused · ' : ''}${r.blk + 1}/${b.length} · ${esc(b[r.blk][0])}</div>
+        <div id="clock" class="clock">${fmt(blockEnd(x, r.blk) - elapsed())}</div>
+        <div class="segs">${b.map((k, j) => `<span style="flex:${k[1]}"><i id="seg${j}"></i></span>`).join('')}</div>
+        <div class="tsub"><span id="total">${fmt(remaining())}</span> left today${nxt ? ` · <button onclick="nextBlock()">Next: ${esc(nxt)} →</button>` : ''}</div>`;
+    } else {
+      timer = `<div class="plabel">${paused ? 'Paused' : ''}</div>
+        <div id="clock" class="clock">${fmt(remaining())}</div><div class="tbar"><i id="tbar"></i></div>`;
+    }
+    return `<div class="timer ${paused ? 'paused' : ''}">${timer}${buttons}</div>
+      ${videoEnded ? `<div class="tip">✅ Video part done! Write your notes, then press “I'm done”.</div>` : ''}${warn}
+      <div class="card">${lessonCard(x)}${recall(x)}${linksBlock(x)}</div>
+      ${notesBlock(x)}` + footer();
+  },
+  timeup() {
+    const x = cur(), r = T.run;
+    if (r.light) return `<div class="center"><div class="big">⏰</div><h1>5 minutes. That counts.</h1>
+      <p class="mut">Tomorrow: <b>${esc(x.t)}</b></p></div>
+      ${notesBlock(x)}
+      <button class="start green" onclick="finish(true)">✓ Done for today</button>
+      <button class="link" onclick="more()">Keep going, give me 10 more minutes</button>`;
+    return `<div class="center"><div class="big">⏰</div><h1>${Math.round(r.target / MIN)} minutes. Nice work.</h1>
+      <p>Did you finish <b>${esc(x.t)}</b>?</p></div>
+      ${notesBlock(x)}
+      <button class="start green" onclick="finish(true)">✓ Yes, I finished it</button>
+      <button class="start alt" onclick="finish(false)">→ Not yet. Continue tomorrow</button>
+      <button class="link" onclick="more()">I'm in the flow, give me 10 more minutes</button>`;
+  },
+  finished() {
+    const nx = cur(), s = streak(), res = lastResult, other = otherDue();
+    if (res === 'setup') return header() + `<div class="center"><div class="big">🎉</div><h1>You're all set up!</h1>
+      ${nx ? `<p class="mut">Next: <b>${esc(nx.t)}</b>, whenever you're ready.</p>` : ''}</div>
+      <div class="spacer"></div>${PHONE ? '' : `<button class="start" onclick="quit()">Close · see you tomorrow</button>`}` +
+      (nx ? `<button class="link" onclick="screen='today';render()">Start Day 1 now</button>` : '');
+    const big = res === 'done' ? '🎉' : res === 'light' ? '✅' : '👍';
+    const title = res === 'done' ? 'Done for today!' : res === 'light' ? 'That counts.' : 'Good session.';
+    const next = res === 'partial' ? 'Tomorrow you continue exactly where you stopped.'
+      : nx ? `Tomorrow: <b>${esc(nx.t)}</b>` : 'That was the last one!';
+    return header() + `<div class="center"><div class="big">${big}</div>
+      <h1>${title}</h1>
+      ${s ? `<p class="streakbig">🔥 ${plural(s, 'day')} in a row</p>` : ''}
+      <p class="mut">${next}</p>${paceLine()}</div>
+      <div class="spacer"></div>` +
+      (PHONE ? otherButton() : other ? otherButton() + `<button class="start alt" onclick="quit()">Close · see you tomorrow</button>`
+             : `<button class="start" onclick="quit()">Close · see you tomorrow</button>`) +
+      (nx && res !== 'light' ? `<button class="link" onclick="screen='today';render()">${res === 'done' ? `Actually, one more ${PL.noun} now` : 'Actually, keep going now'}</button>` : '');
+  },
+  rested() {
+    const nx = cur(), s = streak(), other = otherDue();
+    return header() + `<div class="center"><div class="big">✅</div><h1>Today's ${esc(PL.short)} session is done.</h1>
+      <p class="streakbig">🔥 ${plural(s, 'day')} in a row</p>
+      ${nx ? `<p class="mut">Next up: <b>${esc(nx.t)}</b></p>` : ''}${paceLine()}</div>
+      <div class="spacer"></div>` +
+      (PHONE ? otherButton() : other ? otherButton() + `<button class="start alt" onclick="quit()">Close</button>` : `<button class="start" onclick="quit()">Close</button>`) +
+      (nx ? `<button class="link" onclick="screen='today';render()">Do another one anyway</button>` : '') + footer();
+  },
+};
+
+function openBrowser() { browserOpen = true; browserScrolled = false; render(); }
+function jump(i) { if (anyRun()) return; T.pos = i; browserOpen = false; screen = 'today'; save(); render(); }
+function browserView() {
+  let h = `<div class="ov"><div class="ovtop"><b>All ${PL.noun}s · ${esc(PL.name)}</b><button class="ghost sm" onclick="browserOpen=false;render()">✕ Close</button></div>`;
+  h += anyRun() ? `<p class="mut sm">Finish today's session first, then you can jump around.</p>`
+                : `<p class="mut sm">Already know something? Click any ${PL.noun} to start from there.</p>`;
+  let wk = null, ph = null, open = false;
+  L.forEach((x, i) => {
+    if (x.ph !== ph) {
+      if (open) h += `</details>`;
+      open = false; wk = null; ph = x.ph;
+      h += `<div class="ph">Phase ${ph} · ${esc(PL.phases[ph - 1])}</div>`;
+    }
+    if (x.w !== wk) {
+      if (open) h += `</details>`;
+      wk = x.w; open = true;
+      const isCur = cur() && cur().w === wk;
+      h += `<details ${isCur ? 'open' : ''}><summary>${wk ? `Week ${wk} · ` : ''}${esc(x.wt)}</summary>`;
+    }
+    const mark = T.done[x.id] ? '✓' : i === T.pos ? '▶' : '';
+    h += `<button class="lrow ${i === T.pos ? 'cur' : ''} ${T.done[x.id] ? 'done' : ''}" ${anyRun() ? 'disabled' : ''} onclick="jump(${i})"><span class="ck">${mark}</span><span>Day ${x.d} · ${esc(x.t)}</span></button>`;
+  });
+  return h + (open ? `</details>` : '') + `</div>`;
+}
+
+// ---------- iPhone sync (on the Mac) ----------
+let syncOpen = false, syncInfo = null, syncBusy = false, syncMsg = '', syncRepo = '', syncKey = '';
+async function openSync() {
+  syncOpen = true; syncMsg = ''; render();
+  syncInfo = await fetch('/api/sync').then(r => r.json()).catch(() => null); render();
+}
+async function syncAct(o) {
+  syncBusy = true; syncMsg = ''; render();
+  const r = await cmd(o); syncBusy = false;
+  if (r && 'on' in r) syncInfo = r;
+  if (o.cmd === 'syncConnect' && r && r.on) { syncKey = ''; pull(); }
+  render();
+}
+async function copySync(what) {
+  let text = syncInfo && syncInfo.site;
+  if (what === 'code') text = (await cmd({cmd: 'syncCode'})).code;
+  const ok = !!text && await copyText(text);
+  syncMsg = !ok ? "Couldn't copy." : what === 'code' ? '✓ Setup code copied. On the iPhone, open Study30 and tap “Paste setup code”.'
+    : '✓ Link copied. Paste it into Safari on the iPhone.';
+  render();
+}
+const openGitHub = url => cmd({cmd: 'open', key: 'github', url, slot: 'full'});
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+}
+function syncView() {
+  const s = syncInfo;
+  const h = `<div class="ov sync"><div class="ovtop"><b>📱 iPhone sync</b><button class="ghost sm" onclick="syncOpen=false;render()">✕ Close</button></div>`;
+  if (!s) return h + `<p class="mut">Loading…</p></div>`;
+  const err = s.error ? `<div class="tip warn">${esc(s.error)}</div>` : '', msg = syncMsg ? `<div class="tip">${esc(syncMsg)}</div>` : '';
+  if (!s.on) return h + `<p>Study30 on your iPhone shares progress with this Mac through a <b>private</b> GitHub repo that only your two devices can reach. Once, about 3 minutes:</p>
+    <ol>
+      <li><b>Make the private repo.</b> <button class="link" onclick="openGitHub('https://github.com/new?name=study30-sync&visibility=private&description=Study30+progress+(private)')">Open GitHub</button><br>
+        <span class="mut sm">It's filled in: name <i>study30-sync</i>, Private. Press <i>Create repository</i>.</span></li>
+      <li><b>Make its key.</b> <button class="link" onclick="openGitHub('https://github.com/settings/personal-access-tokens/new?name=Study30+sync&description=Lets+Study30+on+my+Mac+and+iPhone+sync+progress&expires_in=none&contents=write')">Open GitHub</button><br>
+        <span class="mut sm">Under <i>Repository access</i> pick <i>Only select repositories</i> → <i>study30-sync</i>. The rest is filled in. Press <i>Generate token</i> and copy it.</span></li>
+      <li><b>Paste both here.</b>
+        <input id="srepo" placeholder="your-github-name/study30-sync" value="${esc(syncRepo)}" oninput="syncRepo=this.value">
+        <input id="skey" type="password" placeholder="The key: github_pat_…" value="${esc(syncKey)}" oninput="syncKey=this.value">
+        <button class="start" ${syncBusy ? 'disabled' : ''} onclick="syncAct({cmd:'syncConnect',repo:syncRepo,token:syncKey})">${syncBusy ? 'Connecting…' : 'Connect'}</button></li>
+    </ol>${err}<p class="mut sm">The key stays in your Mac's keychain and can only reach that one repo.</p></div>`;
+  return h + `<div class="card"><b>✓ Connected</b> to ${esc(s.repo)}<br><span class="mut sm">${s.last ? 'Last synced ' + ago(s.last) : 'Not synced yet'}</span>
+      <div class="row" style="margin-top:10px"><button class="ghost" ${syncBusy ? 'disabled' : ''} onclick="syncAct({cmd:'syncNow'})">${syncBusy ? 'Syncing…' : '🔄 Sync now'}</button></div></div>${err}
+    <p><b>On your iPhone</b> (once):</p>
+    <ol>
+      <li>Open <b class="sel">${esc(s.site)}</b> in Safari. <button class="link" onclick="copySync('link')">Copy link</button></li>
+      <li>Tap Share → <b>Add to Home Screen</b> → Add.</li>
+      <li>Open <b>Study30</b> from your Home Screen.</li>
+      <li>Press <button class="ghost sm" onclick="copySync('code')">📋 Copy iPhone setup code</button> here, then <b>Paste setup code</b> on the iPhone.</li>
+    </ol>${msg}
+    <p class="mut sm">The setup code holds the key: paste it only into Study30.</p>
+    <button class="link sm" onclick="if(confirm('Stop syncing with the iPhone? Your progress stays on both devices.'))syncAct({cmd:'syncOff'})">Disconnect</button></div>`;
+}
+
+function render() {
+  const a = document.activeElement, keep = a && a.id === 'notes' ? [a.selectionStart, a.selectionEnd, a.scrollTop] : null;
+  const y = window.scrollY;
+  $('app').innerHTML = (VIEWS[screen] || VIEWS.today)() + (browserOpen ? browserView() : '') + (syncOpen ? syncView() : '');
+  if (keep) { const n = $('notes'); if (n) { n.focus(); n.setSelectionRange(keep[0], keep[1]); n.scrollTop = keep[2]; } }
+  window.scrollTo(0, y);
+  if (browserOpen && !browserScrolled) {
+    const c = document.querySelector('.lrow.cur'); if (c) c.scrollIntoView({block: 'center'}); browserScrolled = true;
+  }
+  tick();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (browserOpen || syncOpen)) { browserOpen = syncOpen = false; render(); }
+  else if (e.key === 'Enter' && screen === 'today' && !browserOpen && e.target.tagName !== 'TEXTAREA') start();
+});
+window.addEventListener('focus', onFocus);
+// Back from another app (on the iPhone): catch the timer up and bring in progress from the Mac.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) { onFocus(); render(); } });
+setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 60000);
+if (IO.onSync) IO.onSync(() => { if (S) { refresh(IO.raw()); render(); } });
+IO.load()
+  .then(([raw, env]) => { boot(raw, env); if (env.debug) debugLoop(); })
+  .catch(() => {
+    $('app').innerHTML = PHONE ? '<div class="center"><div class="big">😴</div><h1>Something went wrong.</h1><p class="mut">Close Study30 and open it again.</p></div>'
+      : '<div class="center"><div class="big">😴</div><h1>The Study30 helper is not running.</h1><p class="mut">Run app/install.sh again.</p></div>';
+  });
+
+// Test driver, only active when the helper runs with STUDY30_DEBUG=1.
+function debugLoop() {
+  setInterval(async () => {
+    const js = await fetch('/api/debug_next').then(r => r.text()).catch(() => '');
+    if (!js) return;
+    let out; try { out = await eval(js); } catch (e) { out = 'ERROR ' + e.message; }
+    post('/api/debug_result', typeof out === 'string' ? out : JSON.stringify(out));
+  }, 500);
+}
+</script>
+</body>
+</html>

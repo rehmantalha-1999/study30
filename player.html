@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>▶ Study30 · video</title>
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#p,iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#banner{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:9;background:#16a34a;color:#fff;
+  font:600 20px -apple-system,sans-serif;padding:16px 26px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="p"></div>
+<div id="banner" hidden>✅ That's today's part of the video. Nice!</div>
+<script>
+// Plays one chunk of a YouTube video: starts at s, pauses by itself at e,
+// and tells the lesson panel where you are (so tomorrow can resume there).
+const q = new URLSearchParams(location.search);
+const VID = q.get('v'), START = +q.get('s') || 0, END = +q.get('e') || 0, KEY = q.get('k') || '0';
+const ch = new BroadcastChannel('study30');
+let player = null, stopped = false;
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('p', {
+    videoId: VID, width: '100%', height: '100%',
+    playerVars: {start: START, autoplay: 1, rel: 0, playsinline: 1, origin: location.origin, mute: q.get('m') ? 1 : 0},
+    events: {onReady: e => e.target.playVideo()}
+  });
+}
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+
+setInterval(() => {
+  if (!player || typeof player.getCurrentTime !== 'function') return;
+  const t = player.getCurrentTime();
+  if (!isFinite(t)) return;
+  ch.postMessage({type: 'video', key: KEY, t});
+  if (END && !stopped && t >= END) {
+    stopped = true;
+    player.pauseVideo();
+    document.getElementById('banner').hidden = false;
+    setTimeout(() => { document.getElementById('banner').hidden = true; }, 20000);
+    ch.postMessage({type: 'video', key: KEY, t, ended: true});
+  }
+}, 1000);
+
+ch.onmessage = e => {
+  if (e.data && e.data.type === 'pause' && player && player.pauseVideo) player.pauseVideo();
+};
+</script>
+</body>
+</html>
